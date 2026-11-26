@@ -1,0 +1,40 @@
+# Практикум Linux (повтор в локальном окружении), 26.11.2026, образ ubuntu:24.04
+$ cat /etc/os-release | head -n 2
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+
+$ groupadd ops && useradd -m -s /bin/bash -G ops admin1 && id admin1
+uid=1001(admin1) gid=1002(admin1) groups=1002(admin1),1001(ops)
+
+$ mkdir -p /srv/maintplan/metrics && cp /data/metric_daily.csv /srv/maintplan/metrics/
+
+$ chown -R root:ops /srv/maintplan && chmod 2750 /srv/maintplan/metrics && chmod 640 /srv/maintplan/metrics/metric_daily.csv && ls -ld /srv/maintplan/metrics && ls -l /srv/maintplan/metrics
+drwxr-s--- 2 root ops 4096 Nov 26 18:49 /srv/maintplan/metrics
+total 80
+-rw-r----- 1 root ops 79920 Nov 26 18:49 metric_daily.csv
+
+$ su admin1 -c 'head -n 3 /srv/maintplan/metrics/metric_daily.csv'
+node_id,day,cpu_avg,disk_used_pct,temp_max,smart_realloc
+1,2026-08-28,44.8,86.6,77.9,1
+1,2026-08-29,55.1,86.9,77.1,1
+
+$ su nobody -s /bin/bash -c 'cat /srv/maintplan/metrics/metric_daily.csv' 2>&1 | head -n 1
+cat: /srv/maintplan/metrics/metric_daily.csv: Permission denied
+
+$ awk -F, 'NR > 1 && $4 > 90 { n[$1]++ } END { for (id in n) print "node_id=" id, "дней с диском > 90%:", n[id] }' /srv/maintplan/metrics/metric_daily.csv | sort -t= -k2 -n
+node_id=11 дней с диском > 90%: 54
+
+$ awk -F, 'NR > 1 { if ($6 > max[$1]) max[$1] = $6 } END { for (id in max) print max[id], "node_id=" id }' /srv/maintplan/metrics/metric_daily.csv | sort -rn | head -n 3
+61 node_id=20
+9 node_id=5
+8 node_id=1
+
+$ ps -eo pid,user,comm | head -n 5
+    PID USER     COMMAND
+      1 root     bash
+     41 root     ps
+     42 root     head
+
+$ df -h / | tail -n 1
+overlay         911G   13G  852G   2% /
+

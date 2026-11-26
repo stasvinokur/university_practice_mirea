@@ -1,0 +1,6 @@
+$ docker compose ps --format "table {{.Service}}	{{.Image}}	{{.Status}}"
+SERVICE   IMAGE                STATUS
+app1      maintplan-app1       Up 2 minutes (healthy)
+app2      maintplan-app2       Up 37 seconds (healthy)
+db        postgres:17-alpine   Up 2 minutes (healthy)
+lb        nginx:1.27-alpine    Up 2 minutes (healthy)

@@ -1,0 +1,40 @@
+$ date
+26.11.2026 21:45
+$ ansible-playbook -i infra/ansible/inventory.ini infra/ansible/deploy.yml
+
+PLAY [Развернуть стенд maintplan] **********************************************
+
+TASK [Проверить, что Docker доступен] ******************************************
+ok: [localhost]
+
+TASK [Собрать образ и запустить сервисы] ***************************************
+changed: [localhost]
+
+TASK [Дождаться балансировщика] ************************************************
+ok: [localhost]
+
+TASK [Проверить /health через балансировщик] ***********************************
+ok: [localhost]
+
+TASK [Убедиться, что сервис отвечает «ok»] *************************************
+ok: [localhost] => {
+    "changed": false,
+    "msg": "maintplan отвечает, реплика app1"
+}
+
+TASK [Получить состояние контейнеров] ******************************************
+ok: [localhost]
+
+TASK [Показать состояние] ******************************************************
+ok: [localhost] => {
+    "msg": [
+        "app1 Up 16 seconds (healthy)",
+        "app2 Up 16 seconds (healthy)",
+        "db Up 22 seconds (healthy)",
+        "lb Up 11 seconds (healthy)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=7    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

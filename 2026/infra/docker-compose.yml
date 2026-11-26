@@ -1,0 +1,58 @@
+# Учебный стенд: PostgreSQL + две реплики компонента maintplan + балансировщик nginx.
+# Запуск: docker compose -f infra/docker-compose.yml up -d --build  (из каталога 2026/)
+name: maintplan
+
+x-app: &app
+  build: ../component
+  environment:
+    MAINTPLAN_DSN: postgresql://maintplan:${DB_PASSWORD:-maintplan_dev}@db:5432/maintplan
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: maintplan
+      POSTGRES_USER: maintplan
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-maintplan_dev}
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maintplan -d maintplan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app1:
+    <<: *app
+    hostname: app1
+
+  app2:
+    <<: *app
+    hostname: app2
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  pgdata:

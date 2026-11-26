@@ -1,0 +1,16 @@
+$ psql -c "SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY relname"
+      таблица       | строк 
+--------------------+-------
+ client             |     3
+ cluster            |    10
+ engineer           |     4
+ incident           |     9
+ maintenance_rule   |     4
+ maintenance_window |    12
+ maintenance_work   |    28
+ metric_daily       |  2520
+ node               |    28
+ sla_contract       |     3
+ work_assignment    |    28
+(11 rows)
+

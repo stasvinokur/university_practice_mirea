@@ -1,0 +1,21 @@
+$ psql -U maintplan -d maintplan -f q3_dml.sql
+BEGIN
+ id | node_id | window_id | status  
+----+---------+-----------+---------
+ 29 |      20 |         9 | planned
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ id |  status  
+----+----------
+ 29 | approved
+(1 row)
+
+UPDATE 1
+ hostname  |  status  |      starts_at      | full_name |          role           
+-----------+----------+---------------------+-----------+-------------------------
+ c3-lis-03 | approved | 2026-11-28 02:00:00 | Инженер-1 | системный администратор
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,11 @@
+id,client_id,name
+1,1,c1-web
+2,1,c1-db
+3,1,c1-virt
+4,2,c2-api
+5,2,c2-db
+6,2,c2-store
+7,3,c3-lis
+8,3,c3-db
+9,3,c3-store
+10,3,c3-virt

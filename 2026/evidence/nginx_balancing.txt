@@ -1,0 +1,27 @@
+$ for i in 1 2 3 4 5 6; do curl -s http://127.0.0.1:8080/health; echo; done
+{"status": "ok", "host": "app1"}
+{"status": "ok", "host": "app2"}
+{"status": "ok", "host": "app1"}
+{"status": "ok", "host": "app2"}
+{"status": "ok", "host": "app1"}
+{"status": "ok", "host": "app2"}
+
+$ docker compose stop app2        # имитация отказа одной реплики
+ Container maintplan-app2-1 Stopping 
+ Container maintplan-app2-1 Stopped 
+$ for i in 1 2 3 4; do curl -s -w " HTTP %{http_code}" http://127.0.0.1:8080/health; echo; done
+{"status": "ok", "host": "app1"} HTTP 200
+{"status": "ok", "host": "app1"} HTTP 200
+{"status": "ok", "host": "app1"} HTTP 200
+{"status": "ok", "host": "app1"} HTTP 200
+
+$ docker compose start app2
+ Container maintplan-db-1 Waiting 
+ Container maintplan-db-1 Healthy 
+ Container maintplan-app2-1 Starting 
+ Container maintplan-app2-1 Started 
+$ for i in 1 2 3 4; do curl -s http://127.0.0.1:8080/health; echo; done
+{"status": "ok", "host": "app2"}
+{"status": "ok", "host": "app1"}
+{"status": "ok", "host": "app2"}
+{"status": "ok", "host": "app1"}

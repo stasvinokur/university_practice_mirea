@@ -1,0 +1,48 @@
+# Развёртывание учебного стенда maintplan и проверка состояния компонентов.
+# Запуск из каталога 2026/:  uvx --from ansible-core ansible-playbook -i infra/ansible/inventory.ini infra/ansible/deploy.yml
+- name: Развернуть стенд maintplan
+  hosts: local
+  gather_facts: false
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+    lb_url: "http://127.0.0.1:8080"
+
+  tasks:
+    - name: Проверить, что Docker доступен
+      ansible.builtin.command: docker version --format "{{ '{{' }}.Server.Version{{ '}}' }}"
+      register: docker_version
+      changed_when: false
+
+    - name: Собрать образ и запустить сервисы
+      ansible.builtin.command: docker compose -f {{ project_dir }}/docker-compose.yml up -d --build --wait
+      register: compose_up
+      changed_when: "'Started' in compose_up.stderr or 'Recreated' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+    - name: Дождаться балансировщика
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 8080
+        timeout: 60
+
+    - name: Проверить /health через балансировщик
+      ansible.builtin.uri:
+        url: "{{ lb_url }}/health"
+        return_content: true
+      register: health
+      retries: 10
+      delay: 3
+      until: health.status == 200
+
+    - name: Убедиться, что сервис отвечает «ok»
+      ansible.builtin.assert:
+        that: health.json.status == "ok"
+        success_msg: "maintplan отвечает, реплика {{ health.json.host }}"
+
+    - name: Получить состояние контейнеров
+      ansible.builtin.command: docker compose -f {{ project_dir }}/docker-compose.yml ps --format "{{ '{{' }}.Service{{ '}}' }} {{ '{{' }}.Status{{ '}}' }}"
+      register: ps
+      changed_when: false
+
+    - name: Показать состояние
+      ansible.builtin.debug:
+        msg: "{{ ps.stdout_lines }}"

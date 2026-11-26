@@ -1,0 +1,4 @@
+id,client_id,tier,target_pct,valid_from,valid_to
+1,1,standard,99.5,2026-01-01,2026-12-31
+2,2,business,99.9,2026-01-01,2026-12-31
+3,3,critical,99.95,2026-01-01,2026-12-31

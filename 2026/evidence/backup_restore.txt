@@ -1,0 +1,10 @@
+$ docker compose exec db pg_dump -U maintplan -Fc maintplan > backup.dump
+размер копии, байт: 51347
+$ docker compose exec db createdb -U maintplan maintplan_restore
+$ docker compose exec -T db pg_restore -U maintplan -d maintplan_restore < backup.dump
+$ сравнение числа строк в исходной и восстановленной базах
+node: исходная 28, восстановленная 28
+metric_daily: исходная 2520, восстановленная 2520
+incident: исходная 9, восстановленная 9
+maintenance_work: исходная 28, восстановленная 28
+$ docker compose exec db dropdb -U maintplan maintplan_restore

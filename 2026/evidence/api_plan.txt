@@ -1,0 +1,23 @@
+$ curl -s http://127.0.0.1:8080/plan | head -n 22
+{
+ "as_of": "2026-11-26",
+ "scheduled": [
+  {
+   "hostname": "c3-lis-03",
+   "role": "app",
+   "score": 0.6554,
+   "window_start": "2026-11-28 02:00",
+   "duration_h": 1.0,
+   "reasons": [
+    "приближается или просрочен срок ТО",
+    "растут ошибки SMART"
+   ]
+  },
+  {
+   "hostname": "c1-db-02",
+   "role": "db",
+   "score": 0.5838,
+   "window_start": "2026-11-28 02:00",
+   "duration_h": 2.0,
+   "reasons": [
+    "приближается или просрочен срок ТО",

@@ -1,0 +1,9 @@
+$ for i in 1 2 3 4; do curl -s -o /dev/null http://127.0.0.1:8080/plan; done
+$ curl -s http://127.0.0.1:8080/metrics
+# TYPE maintplan_requests_total counter
+maintplan_requests_total{path="/health"} 45
+maintplan_requests_total{path="/metrics"} 2
+maintplan_requests_total{path="/plan"} 2
+# TYPE maintplan_plan_seconds summary
+maintplan_plan_seconds_sum 0.107236
+maintplan_plan_seconds_count 2
