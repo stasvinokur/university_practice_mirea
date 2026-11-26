@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="800" viewBox="0 0 2200 800">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="2200" height="800" fill="#fff"/>
+<path d="M150,135 L150,315" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="160" y="230" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">метрики, события</text>
+<path d="M245,370 L320,370" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="282" y="358" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">запись</text>
+<path d="M520,370 L635,370" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="577" y="358" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">чтение</text>
+<path d="M510,617 L510,520 L690,520 L690,425" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="520" y="510" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">узлы, регламенты</text>
+<path d="M1390,663 L1390,740 L770,740 L770,425" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1080" y="730" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">даты последнего ТО</text>
+<path d="M825,370 L965,370" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="895" y="358" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">риски, причины</text>
+<path d="M1060,617 L1060,425" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1070" y="560" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">окна, ёмкость, SLA</text>
+<path d="M1060,315 L1060,135" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1070" y="230" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">проект плана с причинами</text>
+<path d="M1155,100 L1390,100 L1390,315" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1400" y="210" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">утверждённый план</text>
+<path d="M1485,355 L1630,355 L1630,135" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1492" y="345" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">уведомление</text>
+<path d="M1670,135 L1670,390 L1485,390" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1578" y="410" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">ответ клиента</text>
+<path d="M1390,425 L1390,617" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1400" y="560" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">согласованные работы</text>
+<path d="M1490,628 L1625,628" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1557" y="616" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">работы к выдаче</text>
+<path d="M1625,655 L1490,655" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1557" y="678" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">факт выполнения</text>
+<path d="M1815,625 L1965,625" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1890" y="613" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">наряд на работы</text>
+<path d="M1965,655 L1815,655" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1890" y="680" font-size="14" font-style="italic" text-anchor="middle" font-family="Arial, sans-serif" fill="#333">результат работ</text>
+<path d="M1720,585 L1720,135" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1730" y="500" font-size="14" font-style="italic" text-anchor="start" font-family="Arial, sans-serif" fill="#333">отчёт по SLA</text>
+<rect x="61.0" y="71.0" width="190" height="70" fill="#90a4ae"/>
+<rect x="55.0" y="65.0" width="190" height="70" fill="#eceff1" stroke="#37474f" stroke-width="2"/>
+<text x="150" y="105.25" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Система мониторинга</text>
+<rect x="971.0" y="71.0" width="190" height="70" fill="#90a4ae"/>
+<rect x="965.0" y="65.0" width="190" height="70" fill="#eceff1" stroke="#37474f" stroke-width="2"/>
+<text x="1060" y="96.25" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Руководитель службы</text><text x="1060" y="114.25" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">эксплуатации</text>
+<rect x="1561.0" y="71.0" width="190" height="70" fill="#90a4ae"/>
+<rect x="1555.0" y="65.0" width="190" height="70" fill="#eceff1" stroke="#37474f" stroke-width="2"/>
+<text x="1650" y="105.25" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Клиент</text>
+<rect x="1971.0" y="611.0" width="190" height="70" fill="#90a4ae"/>
+<rect x="1965.0" y="605.0" width="190" height="70" fill="#eceff1" stroke="#37474f" stroke-width="2"/>
+<text x="2060" y="645.25" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Инженер эксплуатации</text>
+<rect x="55.0" y="315.0" width="190" height="110" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<line x1="55.0" y1="343.0" x2="245.0" y2="343.0" stroke="#1565c0" stroke-width="1.5"/>
+<text x="150" y="335.0" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">1</text>
+<text x="150" y="380.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Сбор и нормализация</text><text x="150" y="398.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">данных</text>
+<rect x="635.0" y="315.0" width="190" height="110" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<line x1="635.0" y1="343.0" x2="825.0" y2="343.0" stroke="#1565c0" stroke-width="1.5"/>
+<text x="730" y="335.0" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">2</text>
+<text x="730" y="389.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Оценка риска узлов</text>
+<rect x="965.0" y="315.0" width="190" height="110" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<line x1="965.0" y1="343.0" x2="1155.0" y2="343.0" stroke="#1565c0" stroke-width="1.5"/>
+<text x="1060" y="335.0" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">3</text>
+<text x="1060" y="380.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Формирование проекта</text><text x="1060" y="398.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">плана ТО</text>
+<rect x="1295.0" y="315.0" width="190" height="110" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<line x1="1295.0" y1="343.0" x2="1485.0" y2="343.0" stroke="#1565c0" stroke-width="1.5"/>
+<text x="1390" y="335.0" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">4</text>
+<text x="1390" y="380.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Согласование окон и</text><text x="1390" y="398.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">уведомление</text>
+<rect x="1625.0" y="585.0" width="190" height="110" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<line x1="1625.0" y1="613.0" x2="1815.0" y2="613.0" stroke="#1565c0" stroke-width="1.5"/>
+<text x="1720" y="605.0" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">5</text>
+<text x="1720" y="650.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Выдача нарядов и</text><text x="1720" y="668.25" font-size="15" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">учёт выполнения</text>
+<rect x="320.0" y="347.0" width="200" height="46" fill="#fff8e1" stroke="none"/>
+<path d="M520.0,347.0 L320.0,347.0 L320.0,393.0 L520.0,393.0" fill="none" stroke="#6d4c41" stroke-width="2"/>
+<line x1="360.0" y1="347.0" x2="360.0" y2="393.0" stroke="#6d4c41" stroke-width="1.5"/>
+<text x="340.0" y="375" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">D2</text>
+<text x="440" y="374.9" font-size="14" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Метрики и инциденты</text>
+<rect x="410.0" y="617.0" width="200" height="46" fill="#fff8e1" stroke="none"/>
+<path d="M610.0,617.0 L410.0,617.0 L410.0,663.0 L610.0,663.0" fill="none" stroke="#6d4c41" stroke-width="2"/>
+<line x1="450.0" y1="617.0" x2="450.0" y2="663.0" stroke="#6d4c41" stroke-width="1.5"/>
+<text x="430.0" y="645" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">D1</text>
+<text x="530" y="636.5" font-size="14" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Реестр узлов и</text><text x="530" y="653.3" font-size="14" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">регламенты ТО</text>
+<rect x="960.0" y="617.0" width="200" height="46" fill="#fff8e1" stroke="none"/>
+<path d="M1160.0,617.0 L960.0,617.0 L960.0,663.0 L1160.0,663.0" fill="none" stroke="#6d4c41" stroke-width="2"/>
+<line x1="1000.0" y1="617.0" x2="1000.0" y2="663.0" stroke="#6d4c41" stroke-width="1.5"/>
+<text x="980.0" y="645" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">D4</text>
+<text x="1080" y="644.9" font-size="14" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">Договоры SLA и окна</text>
+<rect x="1290.0" y="617.0" width="200" height="46" fill="#fff8e1" stroke="none"/>
+<path d="M1490.0,617.0 L1290.0,617.0 L1290.0,663.0 L1490.0,663.0" fill="none" stroke="#6d4c41" stroke-width="2"/>
+<line x1="1330.0" y1="617.0" x2="1330.0" y2="663.0" stroke="#6d4c41" stroke-width="1.5"/>
+<text x="1310.0" y="645" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">D3</text>
+<text x="1410" y="644.9" font-size="14" font-weight="normal" text-anchor="middle" font-family="Arial, sans-serif">План и история ТО</text>
+</svg>

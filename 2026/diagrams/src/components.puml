@@ -1,0 +1,65 @@
+@startuml components
+!pragma layout smetana
+skinparam componentStyle uml2
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #37474F
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam component {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+  BackgroundColor<<проект>> #FFFFFF
+  BorderColor<<проект>> #9E9E9E
+  FontColor<<проект>> #616161
+}
+skinparam database {
+  BackgroundColor #FFF8E1
+  BorderColor #6D4C41
+}
+skinparam node {
+  BackgroundColor #FAFAFA
+  BorderColor #546E7A
+}
+left to right direction
+
+actor "Инженер /\nруководитель" as user
+
+package "Источники данных" {
+  component "Система мониторинга\n(Zabbix / Prometheus)" as mon <<проект>>
+  component "Реестр узлов (CMDB),\nрегламенты ТО" as cmdb <<проект>>
+}
+
+node "Хост Docker (учебный стенд, docker compose)" {
+  component "nginx\nбалансировщик" as lb
+  () "HTTP" as i_http
+  component "maintplan × 2 реплики" as app {
+    component "HTTP API\n/plan /health /metrics" as api
+    component "Планировщик окон\n(planner)" as planner
+    component "Оценка риска\n(risk, SAW)" as risk
+    component "Загрузка данных\n(data)" as data
+    component "Расчёт доступности\n(availability)" as avail
+  }
+  () "SQL" as i_sql
+  database "PostgreSQL 17\nметрики, инциденты,\nрегламенты, план ТО" as db
+}
+
+component "Prometheus + Grafana\n(мониторинг сервиса)" as prom <<проект>>
+component "Уведомление клиента\n(почта / портал)" as notify <<проект>>
+
+user --> lb : HTTP :8080
+lb --( i_http
+i_http -- api
+api --> planner
+api --> avail
+planner --> risk
+risk --> data
+data --( i_sql
+i_sql -- db
+api --> prom : /metrics
+mon ..> db : метрики,\nинциденты
+cmdb ..> db : узлы,\nрегламенты
+planner ..> notify : окна ТО
+@enduml

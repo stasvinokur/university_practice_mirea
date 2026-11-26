@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_tobe" targetNamespace="http://bpmn.io/schema/bpmn" exporter="maintplan bpmn_gen" exporterVersion="1.0">
+<bpmn:collaboration id="Collab_tobe">
+<bpmn:participant id="P_client" name="Клиент (владелец обслуживаемой инфраструктуры)"/>
+<bpmn:participant id="P_main" name="Провайдер управляемой инфраструктуры (учебная организация): обслуживание узлов — TO-BE" processRef="Proc_tobe"/>
+<bpmn:messageFlow id="Msg_1" name="уведомление об окне" sourceRef="T6" targetRef="P_client"/>
+<bpmn:messageFlow id="Msg_2" name="ответ клиента" sourceRef="P_client" targetRef="T6"/>
+</bpmn:collaboration>
+<bpmn:process id="Proc_tobe" isExecutable="false">
+<bpmn:laneSet id="LaneSet_tobe">
+<bpmn:lane id="Lane_mgr" name="Руководитель службы эксплуатации">
+<bpmn:flowNodeRef>T5</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_eng" name="Инженер эксплуатации">
+<bpmn:flowNodeRef>T4</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T8</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T9</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_sys" name="Система maintplan">
+<bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T6</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T7</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T10</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_duty" name="Дежурная смена">
+<bpmn:flowNodeRef>DS</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T12</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>G2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T13</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E3</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_mon" name="Система мониторинга">
+<bpmn:flowNodeRef>S2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>T11</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E2</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="S1" name="Начало недели"><bpmn:outgoing>Flow_1</bpmn:outgoing><bpmn:timerEventDefinition id="Timer_S1"/></bpmn:startEvent>
+<bpmn:task id="T1" name="Собрать метрики, инциденты и историю ТО"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing><bpmn:property id="Prop_T1" name="__targetRef_placeholder"/><bpmn:dataInputAssociation id="DIA_T1_0"><bpmn:sourceRef>DS</bpmn:sourceRef><bpmn:targetRef>Prop_T1</bpmn:targetRef></bpmn:dataInputAssociation></bpmn:task>
+<bpmn:task id="T2" name="Рассчитать риск-балл узлов"><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T3" name="Сформировать проект плана по окнам"><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T4" name="Проверить рекомендации и их причины"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T5" name="Утвердить план ТО"><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T6" name="Уведомить клиента и запросить подтверждение окна"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="G1" name="Клиент согласен?"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="T7" name="Перенести работу в следующее окно"><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T8" name="Выполнить ТО в окне обслуживания"><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T9" name="Отметить выполнение"><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing></bpmn:task>
+<bpmn:task id="T10" name="Обновить историю ТО и отчёт по SLA"><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="E1" name="ТО выполнено"><bpmn:incoming>Flow_10</bpmn:incoming></bpmn:endEvent>
+<bpmn:startEvent id="S2" name="Превышен порог метрики"><bpmn:outgoing>Flow_14</bpmn:outgoing><bpmn:conditionalEventDefinition id="Cond_S2"><bpmn:condition xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/></bpmn:conditionalEventDefinition></bpmn:startEvent>
+<bpmn:task id="T11" name="Записать метрики и сформировать оповещение"><bpmn:incoming>Flow_14</bpmn:incoming><bpmn:outgoing>Flow_15</bpmn:outgoing><bpmn:dataOutputAssociation id="DOA_T11_0"><bpmn:targetRef>DS</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:dataStoreReference id="DS" name="БД метрик и инцидентов (PostgreSQL)"></bpmn:dataStoreReference>
+<bpmn:task id="T12" name="Разобрать оповещение"><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_16</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="G2" name="Нужен ремонт?"><bpmn:incoming>Flow_16</bpmn:incoming><bpmn:outgoing>Flow_18</bpmn:outgoing><bpmn:outgoing>Flow_19</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="T13" name="Восстановить работу узла и зарегистрировать инцидент"><bpmn:incoming>Flow_18</bpmn:incoming><bpmn:outgoing>Flow_17</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="E3" name="Сервис восстановлен"><bpmn:incoming>Flow_17</bpmn:incoming></bpmn:endEvent>
+<bpmn:endEvent id="E2" name="Оповещение закрыто"><bpmn:incoming>Flow_19</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="Flow_1" name="" sourceRef="S1" targetRef="T1"/>
+<bpmn:sequenceFlow id="Flow_2" name="" sourceRef="T1" targetRef="T2"/>
+<bpmn:sequenceFlow id="Flow_3" name="" sourceRef="T2" targetRef="T3"/>
+<bpmn:sequenceFlow id="Flow_4" name="" sourceRef="T3" targetRef="T4"/>
+<bpmn:sequenceFlow id="Flow_5" name="" sourceRef="T4" targetRef="T5"/>
+<bpmn:sequenceFlow id="Flow_6" name="" sourceRef="T5" targetRef="T6"/>
+<bpmn:sequenceFlow id="Flow_7" name="" sourceRef="T6" targetRef="G1"/>
+<bpmn:sequenceFlow id="Flow_8" name="" sourceRef="T8" targetRef="T9"/>
+<bpmn:sequenceFlow id="Flow_9" name="" sourceRef="T9" targetRef="T10"/>
+<bpmn:sequenceFlow id="Flow_10" name="" sourceRef="T10" targetRef="E1"/>
+<bpmn:sequenceFlow id="Flow_11" name="да" sourceRef="G1" targetRef="T8"/>
+<bpmn:sequenceFlow id="Flow_12" name="нет" sourceRef="G1" targetRef="T7"/>
+<bpmn:sequenceFlow id="Flow_13" name="" sourceRef="T7" targetRef="T6"/>
+<bpmn:sequenceFlow id="Flow_14" name="" sourceRef="S2" targetRef="T11"/>
+<bpmn:sequenceFlow id="Flow_15" name="" sourceRef="T11" targetRef="T12"/>
+<bpmn:sequenceFlow id="Flow_16" name="" sourceRef="T12" targetRef="G2"/>
+<bpmn:sequenceFlow id="Flow_17" name="" sourceRef="T13" targetRef="E3"/>
+<bpmn:sequenceFlow id="Flow_18" name="да" sourceRef="G2" targetRef="T13"/>
+<bpmn:sequenceFlow id="Flow_19" name="нет" sourceRef="G2" targetRef="E2"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="Diagram_tobe"><bpmndi:BPMNPlane id="Plane_tobe" bpmnElement="Collab_tobe">
+<bpmndi:BPMNShape id="P_client_di" bpmnElement="P_client" isHorizontal="true"><dc:Bounds x="90" y="30" width="2250" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="P_main_di" bpmnElement="P_main" isHorizontal="true"><dc:Bounds x="90" y="150" width="2250" height="800"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_mgr_di" bpmnElement="Lane_mgr" isHorizontal="true"><dc:Bounds x="120" y="150" width="2220" height="160"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_eng_di" bpmnElement="Lane_eng" isHorizontal="true"><dc:Bounds x="120" y="310" width="2220" height="160"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_sys_di" bpmnElement="Lane_sys" isHorizontal="true"><dc:Bounds x="120" y="470" width="2220" height="160"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_duty_di" bpmnElement="Lane_duty" isHorizontal="true"><dc:Bounds x="120" y="630" width="2220" height="160"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_mon_di" bpmnElement="Lane_mon" isHorizontal="true"><dc:Bounds x="120" y="790" width="2220" height="160"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="S1_di" bpmnElement="S1"><dc:Bounds x="232.0" y="532.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="190.0" y="572.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T1_di" bpmnElement="T1" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="360.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T2_di" bpmnElement="T2" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="540.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T3_di" bpmnElement="T3" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="720.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T4_di" bpmnElement="T4"><dc:Bounds x="900.0" y="345.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T5_di" bpmnElement="T5"><dc:Bounds x="1080.0" y="185.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T6_di" bpmnElement="T6" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="1260.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="1485.0" y="525.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1425.0" y="579.0" width="170" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T7_di" bpmnElement="T7" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="1620.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T8_di" bpmnElement="T8"><dc:Bounds x="1620.0" y="345.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T9_di" bpmnElement="T9"><dc:Bounds x="1800.0" y="345.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T10_di" bpmnElement="T10" bioc:stroke="#2e7d32" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#2e7d32"><dc:Bounds x="1980.0" y="505.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E1_di" bpmnElement="E1"><dc:Bounds x="2212.0" y="532.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2170.0" y="572.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="S2_di" bpmnElement="S2"><dc:Bounds x="232.0" y="852.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="190.0" y="892.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T11_di" bpmnElement="T11"><dc:Bounds x="360.0" y="825.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="DS_di" bpmnElement="DS" bioc:stroke="#37474f" bioc:fill="#eceff1" color:background-color="#eceff1" color:border-color="#37474f"><dc:Bounds x="400.0" y="683.0" width="60" height="54"/><bpmndi:BPMNLabel><dc:Bounds x="272.0" y="685.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T12_di" bpmnElement="T12"><dc:Bounds x="540.0" y="665.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true"><dc:Bounds x="765.0" y="685.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="705.0" y="645.0" width="170" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="T13_di" bpmnElement="T13"><dc:Bounds x="900.0" y="665.0" width="140" height="90"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E3_di" bpmnElement="E3"><dc:Bounds x="1132.0" y="692.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1090.0" y="732.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E2_di" bpmnElement="E2"><dc:Bounds x="772.0" y="852.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="730.0" y="892.0" width="120" height="34"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="268.0" y="550.0"/><di:waypoint x="360.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="500.0" y="550.0"/><di:waypoint x="540.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="680.0" y="550.0"/><di:waypoint x="720.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="860.0" y="550.0"/><di:waypoint x="880.0" y="550.0"/><di:waypoint x="880.0" y="390.0"/><di:waypoint x="900.0" y="390.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="1040.0" y="390.0"/><di:waypoint x="1060.0" y="390.0"/><di:waypoint x="1060.0" y="230.0"/><di:waypoint x="1080.0" y="230.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1220.0" y="230.0"/><di:waypoint x="1240.0" y="230.0"/><di:waypoint x="1240.0" y="550.0"/><di:waypoint x="1260.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1400.0" y="550.0"/><di:waypoint x="1485.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1760.0" y="390.0"/><di:waypoint x="1800.0" y="390.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1940.0" y="390.0"/><di:waypoint x="1960.0" y="390.0"/><di:waypoint x="1960.0" y="550.0"/><di:waypoint x="1980.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="2120.0" y="550.0"/><di:waypoint x="2212.0" y="550.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1510.0" y="525.0"/><di:waypoint x="1510.0" y="390.0"/><di:waypoint x="1620.0" y="390.0"/><bpmndi:BPMNLabel><dc:Bounds x="1514.0" y="435.5" width="30" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1535.0" y="550.0"/><di:waypoint x="1620.0" y="550.0"/><bpmndi:BPMNLabel><dc:Bounds x="1581.5" y="528.0" width="30" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1690.0" y="595.0"/><di:waypoint x="1690.0" y="618.0"/><di:waypoint x="1330.0" y="618.0"/><di:waypoint x="1330.0" y="595.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="268.0" y="870.0"/><di:waypoint x="360.0" y="870.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="500.0" y="870.0"/><di:waypoint x="520.0" y="870.0"/><di:waypoint x="520.0" y="710.0"/><di:waypoint x="540.0" y="710.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="680.0" y="710.0"/><di:waypoint x="765.0" y="710.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1040.0" y="710.0"/><di:waypoint x="1132.0" y="710.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="815.0" y="710.0"/><di:waypoint x="900.0" y="710.0"/><bpmndi:BPMNLabel><dc:Bounds x="861.5" y="688.0" width="30" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="790.0" y="735.0"/><di:waypoint x="790.0" y="852.0"/><bpmndi:BPMNLabel><dc:Bounds x="794.0" y="771.5" width="30" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Msg_1_di" bpmnElement="Msg_1"><di:waypoint x="1305.0" y="505.0"/><di:waypoint x="1305.0" y="100"/><bpmndi:BPMNLabel><dc:Bounds x="1127.0" y="292.5" width="170" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Msg_2_di" bpmnElement="Msg_2"><di:waypoint x="1355.0" y="100"/><di:waypoint x="1355.0" y="505.0"/><bpmndi:BPMNLabel><dc:Bounds x="1363.0" y="292.5" width="170" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="DOA_T11_0_di" bpmnElement="DOA_T11_0"><di:waypoint x="430.0" y="825.0"/><di:waypoint x="430.0" y="737.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="DIA_T1_0_di" bpmnElement="DIA_T1_0"><di:waypoint x="430.0" y="683.0"/><di:waypoint x="430.0" y="595.0"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

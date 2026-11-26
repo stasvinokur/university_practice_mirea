@@ -1,0 +1,112 @@
+@startuml er_logical
+!pragma layout smetana
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #37474F
+skinparam ClassHeaderBackgroundColor #E3F2FD
+skinparam ArrowColor #37474F
+skinparam nodesep 70
+skinparam ranksep 80
+
+entity "Клиент" as client {
+  * id : PK
+  --
+  * name
+}
+entity "Договор SLA" as sla {
+  * id : PK
+  --
+  * client_id : FK
+  * tier
+  * target_pct
+  * valid_from
+  * valid_to
+}
+entity "Кластер" as cluster {
+  * id : PK
+  --
+  * client_id : FK
+  * name
+}
+entity "Регламент ТО" as rule {
+  * id : PK
+  --
+  * role
+  * interval_days
+  * duration_h
+  * works
+}
+entity "Узел" as node {
+  * id : PK
+  --
+  * hostname
+  * client_id : FK
+  * cluster_id : FK
+  * rule_id : FK
+  * role
+  * commissioned
+}
+entity "Метрика (сутки)" as metric {
+  * node_id : PK, FK
+  * day : PK
+  --
+  * cpu_avg
+  * disk_used_pct
+  * temp_max
+  * smart_realloc
+}
+entity "Инцидент" as incident {
+  * id : PK
+  --
+  * node_id : FK
+  * started_at
+  resolved_at
+  * severity
+  * summary
+}
+entity "Окно обслуживания" as window {
+  * id : PK
+  --
+  * client_id : FK
+  * starts_at
+  * ends_at
+  * capacity_h
+}
+entity "Работа ТО" as work {
+  * id : PK
+  --
+  * node_id : FK
+  window_id : FK
+  * planned_at
+  done_at
+  * status
+  * kind
+}
+entity "Назначение" as assign {
+  * work_id : PK, FK
+  * engineer_id : PK, FK
+}
+entity "Инженер" as engineer {
+  * id : PK
+  --
+  * full_name
+  * role
+}
+
+client ||--|{ sla
+client ||--|{ cluster
+client ||--o{ window
+client ||--o{ node
+cluster ||--|{ node
+rule ||--o{ node
+node ||--o{ metric
+node ||--o{ incident
+node ||--o{ work
+window |o--o{ work
+work ||--|{ assign
+engineer ||--o{ assign
+@enduml
