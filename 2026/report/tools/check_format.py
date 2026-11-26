@@ -18,7 +18,7 @@ DEFAULT = REPORT / "Отчет_Винокур_ИКБО-40-24.docx"
 ALLOWED_STYLES = {
     "Normal", "heading 1", "Heading 1", "Заг_с_цифрой", "2 ур", "Body Text", "Нумерован", "рисунок",
     "рисунок_изображение", "ГДЕ", "марк_список", "Надпись. Таблица", "Таблица. Текст", "Таблица. Заголовок",
-    "Листинг. Надпись", "Листинг. Код", "Формула", "toc 1", "toc 2",
+    "Листинг. Надпись", "Листинг. Код", "Формула", "toc 1", "toc 2", "Приложение", "Приложение. Название",
 }
 CAPTION_STYLE = {"Рисунок": "рисунок", "Таблица": "Надпись. Таблица", "Листинг": "Листинг. Надпись"}
 CAPTION_RX = re.compile(r"^(Рисунок|Таблица|Листинг)\s+([0-9А-Я]+\.\d+)\s*(.)\s*(.*)$")
@@ -107,7 +107,7 @@ def main() -> None:
     real_src = [s for s in src_items if "IN_PROGRESS" not in s]
     if len(real_src) < 7:
         r.warn(f"источников {len(real_src)}, нужно не менее 7")
-    for n in {int(x) for x in re.findall(r"\[(\d+)", text_all)}:
+    for n in {int(x) for grp in re.findall(r"\[(\d+(?:,\s*\d+)*)\]", text_all) for x in grp.split(",")}:
         if n > len(real_src):
             r.err(f"ссылка [{n}] за пределами списка источников ({len(real_src)})")
 

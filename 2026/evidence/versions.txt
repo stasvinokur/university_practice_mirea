@@ -1,0 +1,13 @@
+docker: 29.9.3
+compose: 5.7.0
+postgres: postgres (PostgreSQL) 17.12
+nginx: nginx version: nginx/1.27.5
+python(app): Python 3.12.16
+psycopg: 3.3.9
+ansible: ansible [core 2.22.0]
+uv: uv 0.13.9 (Homebrew 2026-11-17 aarch64-apple-darwin)
+git: git version 2.56.1
+python(host): Python 3.14.10
+pytest: pytest 9.2.0
+macOS: 27.2
+plantuml: 1.2025.4; bpmn-js: 17.11.1

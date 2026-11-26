@@ -40,11 +40,16 @@ class RiskScore:
     factors: dict[str, float]  # нормированные значения факторов 0..1
 
     def reasons(self, top: int = 2) -> list[str]:
-        """Факторы с наибольшим вкладом — объяснение рекомендации для администратора."""
+        """Объяснение рекомендации для администратора: факторы с наибольшим вкладом wᵢ·fᵢ.
+
+        Причиной считается только выраженный фактор (fᵢ ≥ 0,5), иначе, например, критичность клиента
+        уровня standard попадала бы в причины только потому, что она не равна нулю.
+        """
         from .risk import WEIGHTS, FACTOR_TITLES
 
         contrib = sorted(self.factors.items(), key=lambda kv: kv[1] * WEIGHTS[kv[0]], reverse=True)
-        return [FACTOR_TITLES[k] for k, v in contrib[:top] if v > 0]
+        strong = [k for k, v in contrib if v >= 0.5]
+        return [FACTOR_TITLES[k] for k in (strong or [contrib[0][0]])[:top]]
 
 
 @dataclass

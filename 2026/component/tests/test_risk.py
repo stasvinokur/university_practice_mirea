@@ -30,6 +30,11 @@ def test_ranking_puts_degrading_node_first(as_of):
     assert "растут ошибки SMART" in ranked[0].reasons()
 
 
+def test_weak_factors_are_not_reported_as_reasons(as_of):
+    overdue_only = risk.score(make_node(last_days_ago=300, tier="standard"), as_of)
+    assert overdue_only.reasons() == ["приближается или просрочен срок ТО"]
+
+
 def test_ranking_is_deterministic_on_ties(as_of):
     a, b = make_node(node_id=2), make_node(node_id=1)
     assert [r.node.hostname for r in risk.rank([a, b], as_of)] == ["n01", "n02"]
