@@ -364,6 +364,12 @@ def fill(doc, md_path: Path, order, sources) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
+    # С 29.11.2026 источник истины — сам docx (ручные правки в Word), тексты report/text/*.md устарели.
+    # Заполнение по ним затрёт правки, поэтому оно возможно только явно: точечные правки — edit_docx.py.
+    if "--i-know-md-is-stale" not in args:
+        sys.exit("report/text/*.md устарели: docx правится вручную и через edit_docx.py. "
+                 "Запуск поверх ручных правок затрёт их; если это действительно нужно — --i-know-md-is-stale.")
+    args = [a for a in args if a != "--i-know-md-is-stale"]
     files = sorted(TEXT.glob("[0-9]*.md")) if args == ["--all"] else [Path(a) for a in args]
     order = citation_order()
     sources = load_sources()

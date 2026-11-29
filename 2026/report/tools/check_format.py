@@ -89,7 +89,8 @@ def main() -> None:
     text_all = "\n".join(full_text)
     # На каждый рисунок, таблицу, листинг есть ссылка в тексте (п. 1.16).
     for kind, nums in captions.items():
-        stem = kind[:-1] if kind.endswith("а") else kind
+        # Основа слова без окончания: «Рисунке», «Таблицу», «Листинге» тоже ссылки.
+        stem = {"Рисунок": "Рисун", "Таблица": "Таблиц", "Листинг": "Листинг"}[kind]
         for num in nums:
             refs = re.findall(rf"{stem}\w*\s+{re.escape(num)}(?!\d)", text_all)
             if len(refs) < 2:  # одна — сама подпись
