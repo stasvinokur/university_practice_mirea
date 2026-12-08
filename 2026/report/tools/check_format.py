@@ -19,6 +19,7 @@ ALLOWED_STYLES = {
     "Normal", "heading 1", "Heading 1", "Заг_с_цифрой", "2 ур", "Body Text", "Нумерован", "рисунок",
     "рисунок_изображение", "ГДЕ", "марк_список", "Надпись. Таблица", "Таблица. Текст", "Таблица. Заголовок",
     "Листинг. Надпись", "Листинг. Код", "Формула", "toc 1", "toc 2", "Приложение", "Приложение. Название",
+    "3 ур", "Заголовок без содержания",
 }
 CAPTION_STYLE = {"Рисунок": "рисунок", "Таблица": "Надпись. Таблица", "Листинг": "Листинг. Надпись"}
 CAPTION_RX = re.compile(r"^(Рисунок|Таблица|Листинг)\s+([0-9А-Я]+\.\d+)\s*(.)\s*(.*)$")
@@ -116,7 +117,7 @@ def main() -> None:
     def section_text(title: str) -> list[str]:
         out, on = [], False
         for p in body_paras:
-            if p.style.name in ("heading 1", "Heading 1", "Заг_с_цифрой", "Body Text"):
+            if p.style.name in ("heading 1", "Heading 1", "Заг_с_цифрой", "Body Text", "Заголовок без содержания"):
                 on = p.text.strip().upper() == title
                 continue
             if on and p.text.strip():

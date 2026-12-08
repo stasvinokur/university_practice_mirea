@@ -85,9 +85,10 @@ def append_to(p, sentence: str) -> None:
 # ---------------------------------------------------------------- вставка абзацев
 
 def style_id(doc, name: str) -> str:
+    # Встроенные стили хранятся в XML со строчной буквы («heading 1»), python-docx показывает «Heading 1».
     for s in doc.styles.element.findall(qn("w:style")):
         n = s.find(qn("w:name"))
-        if n is not None and n.get(qn("w:val")) == name:
+        if n is not None and n.get(qn("w:val")).lower() == name.lower():
             return s.get(qn("w:styleId"))
     sys.exit(f"нет стиля «{name}»")
 
@@ -325,10 +326,274 @@ def round_2026_11_29(doc, old) -> None:
     renumber_sources(doc)
 
 
+# ---------------------------------------------------------------- помощники раунда 08.12.2026
+
+def bold_run(label: str):
+    t = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return parse_xml(f'<w:r {W}><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">{t}</w:t></w:r>')
+
+
+def prepend_bold(p, label: str) -> None:
+    """Жирная метка отдельным фрагментом в начале абзаца («Лекции (…). »)."""
+    first = p._p.find(qn("w:r"))
+    if first is None:
+        sys.exit(f"в абзаце «{p.text[:60]}» нет фрагментов текста")
+    first.addprevious(bold_run(label + " "))
+
+
+def remove_prefix(p, prefix: str) -> None:
+    text = ptext(p._p)
+    if not text.startswith(prefix):
+        sys.exit(f"абзац начинается не с «{prefix}»: «{text[:80]}»")
+    replace_span(p._p, 0, len(prefix), "")
+
+
+def labeled_para(doc, style_name: str, label: str, text: str):
+    el = new_para(doc, style_name, text)
+    el.find(qn("w:r")).addprevious(bold_run(label))
+    return el
+
+
+def insert_chain(anchor_el, elements) -> None:
+    for el in elements:
+        anchor_el.addnext(el)
+        anchor_el = el
+
+
+def heading_names(doc) -> set[str]:
+    return {"2 ур", "Заг_с_цифрой", "Heading 1", "heading 1", "Body Text", "Заголовок без содержания"}
+
+
+def delete_section(doc, title: str) -> int:
+    """Удалить подраздел «2 ур» с заголовком title и всё содержимое до следующего заголовка."""
+    head = find_para(doc, title, style="2 ур")._p
+    if ptext(head).strip() != title:
+        sys.exit(f"заголовок «{title}» не совпал точно")
+    names = {s.get(qn("w:styleId")): s.find(qn("w:name")).get(qn("w:val"))
+             for s in doc.styles.element.findall(qn("w:style")) if s.find(qn("w:name")) is not None}
+    stop = heading_names(doc)
+    removed = 0
+    el = head.getnext()
+    while el is not None and el.tag != qn("w:sectPr"):
+        if el.tag == qn("w:p"):
+            st = el.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+            if st is not None and names.get(st.get(qn("w:val"))) in stop:
+                break
+        nxt = el.getnext()
+        el.getparent().remove(el)
+        removed += 1
+        el = nxt
+    head.getparent().remove(head)
+    return removed + 1
+
+
+def ensure_style(doc, name: str, base_name: str, ppr_xml: str = "", rpr_xml: str = "") -> str:
+    for s in doc.styles.element.findall(qn("w:style")):
+        n = s.find(qn("w:name"))
+        if n is not None and n.get(qn("w:val")) == name:
+            return s.get(qn("w:styleId"))
+    sid = "st" + str(abs(hash(name)) % 10**8)
+    doc.styles.element.append(parse_xml(
+        f'<w:style {W} w:type="paragraph" w:customStyle="1" w:styleId="{sid}"><w:name w:val="{name}"/>'
+        f'<w:basedOn w:val="{style_id(doc, base_name)}"/><w:next w:val="{style_id(doc, "Normal")}"/><w:qFormat/>'
+        f'<w:pPr>{ppr_xml}</w:pPr><w:rPr>{rpr_xml}</w:rPr></w:style>'))
+    return sid
+
+
+def set_style(p, sid: str) -> None:
+    ppr = p._p.find(qn("w:pPr"))
+    ppr.find(qn("w:pStyle")).set(qn("w:val"), sid)
+
+
+def renumber_listing_refs(doc, mapping: dict[str, str]) -> int:
+    """Сдвинуть номера листингов в подписях и ссылках («Листинг 3.2», «в Листинге 3.4») за один проход."""
+    rx = re.compile(r"(Листинг\w*\s+)(" + "|".join(re.escape(k) for k in mapping) + r")(?!\d)")
+    count = 0
+    for p in doc.paragraphs:
+        if p.style.name == "Листинг. Код":
+            continue
+        text = ptext(p._p)
+        for m in reversed(list(rx.finditer(text))):
+            replace_span(p._p, m.start(2), m.end(2), mapping[m.group(2)])
+            count += 1
+    return count
+
+
+def listing_block(doc, caption: str, lines: list[str]):
+    out = [new_para(doc, "Листинг. Надпись", caption)]
+    for line in lines:
+        out.append(new_para(doc, "Листинг. Код", line.replace("ё", "е").replace("Ё", "Е")))
+    return out
+
+
+# ---------------------------------------------------------------- раунд правок 08.12.2026 (эталон)
+
+def round_2026_12_08(doc, git_log_reverse: list[str], git_log_desc: list[str]) -> None:
+    # 1 — подразделы «Вывод по … этапу»
+    for title in ("Вывод по исследовательскому этапу", "Вывод по аналитическому этапу",
+                  "Вывод по организационному этапу", "Вывод по проектному этапу"):
+        print(f"удалено «{title}»: {delete_section(doc, title)} элементов")
+
+    # 2 — метки «Лекции (…)» и «Практика (…)» в подразделах БФТ
+    prepend_bold(find_para(doc, "DevOps для этой задачи означает"), "Лекции (DevOps, Linux).")
+    p = find_para(doc, "Практикум по Linux повторен")
+    replace_in(p, "Практикум по Linux повторен", "Практикум повторен")
+    prepend_bold(p, "Практика (Linux).")
+    p = find_para(doc, "Из лекций БФТ об окружениях, CI/CD и архитектуре")
+    replace_in(p, "Из лекций БФТ об окружениях, CI/CD и архитектуре к индивидуальному",
+               "К индивидуальному")
+    prepend_bold(p, "Лекции (окружения, CI/CD, архитектура).")
+    p = find_para(doc, "Занятие по PostgreSQL повторено")
+    replace_in(p, "Занятие по PostgreSQL повторено", "Занятие повторено")
+    prepend_bold(p, "Практика (PostgreSQL).")
+    p = find_para(doc, "Практикумы по Docker и Ansible повторены")
+    replace_in(p, "Практикумы по Docker и Ansible повторены", "Практикумы повторены")
+    prepend_bold(p, "Практика (виртуализация, Docker, Ansible).")
+    p = find_para(doc, "Из лекций по IaC, мониторингу и Consul/etcd")
+    replace_in(p, "Из лекций по IaC, мониторингу и Consul/etcd к предлагаемой", "К предлагаемой")
+    prepend_bold(p, "Лекции (IaC, мониторинг, Consul/etcd).")
+    p = find_para(doc, "Практикум по балансировке повторен")
+    replace_in(p, "Практикум по балансировке повторен", "Практикум повторен")
+    prepend_bold(p, "Практика (балансировка).")
+    p = find_para(doc, "По лекциям о PostgreSQL, Patroni и Kubernetes")
+    replace_in(p, "По лекциям о PostgreSQL, Patroni и Kubernetes для предлагаемого", "Для предлагаемого")
+    prepend_bold(p, "Лекции (PostgreSQL, Patroni, Kubernetes).")
+
+    # 3 — оговорка «проект»
+    replace_in(find_para(doc, "Предлагаемая модель процесса (TO-BE) показана на Рисунке 4.1."),
+               "показана на Рисунке 4.1. ", "показана на Рисунке 4.1. Это проект: в организации модель не внедрена. ")
+
+    # 4 — подписи рисунков
+    replace_in(find_para(doc, "Рисунок 2.1 —"), "обслуживания узлов. Красным", "обслуживания узлов AS-IS. Красным")
+    replace_in(find_para(doc, "Рисунок 4.1 —"), "обслуживания узлов. Зеленым", "обслуживания узлов TO-BE. Зеленым")
+
+    # 5 — ABSTRACT и ГЛОССАРИЙ вне оглавления
+    no_toc = ensure_style(doc, "Заголовок без содержания", "Heading 1", '<w:outlineLvl w:val="9"/>')
+    for title in ("ABSTRACT", "ГЛОССАРИЙ"):
+        set_style(next(p for p in doc.paragraphs if p.text.strip() == title and p.style.name == "Heading 1"), no_toc)
+
+    # 6 — ключевые слова
+    find_para(doc, "The report contains")._p.addnext(new_para(doc, "Normal",
+        "Keywords: managed services, preventive maintenance, decision support, BPMN, PostgreSQL, Docker, "
+        "Ansible, load balancing, service availability."))
+
+    # 7 — проблема в 1.1 по схеме преподавателя; введение
+    anchor = find_para(doc, "Постановка задачи практики.")._p
+    insert_chain(anchor, [
+        labeled_para(doc, "Normal", "Срок существования проблемы. ",
+            "Задача выбрать, какие узлы и когда выводить в обслуживание, существует столько же, сколько "
+            "эксплуатация вычислительной техники специализированными организациями — со времен вычислительных "
+            "центров, обслуживавших многих потребителей (подраздел 1.3). Острее она стала с переходом к "
+            "обслуживанию по договору: у провайдера много клиентов со своими окнами обслуживания и уровнями SLA, "
+            "и ручное сопоставление сроков, состояния узлов и окон превратилось в узкое место."),
+        labeled_para(doc, "Normal", "Современный статус. ",
+            "Системы мониторинга собирают метрики и позволяют на время работ приостанавливать оповещения [7], "
+            "но не определяют, какие узлы нуждаются в обслуживании. Крупные аварии по-прежнему обходятся дорого, "
+            "а ведущая причина аварий по вине персонала — невыполнение установленных процедур [1, 2]."),
+        labeled_para(doc, "Normal", "Ранее применявшиеся способы", " закрывают задачу лишь частично:"),
+        new_para(doc, "марк_список", "планирование по календарю учитывает регламентный интервал, но не состояние "
+                                     "узла: деградирующий узел ждет срока;"),
+        new_para(doc, "марк_список", "реактивное обслуживание по оповещениям мониторинга начинается, когда отказ "
+                                     "уже близок или произошел, и расходует бюджет простоя;"),
+        new_para(doc, "марк_список", "прогноз отказов моделями машинного обучения требует накопленной и очищенной "
+                                     "истории отказов, которой у небольшого провайдера нет."),
+        new_para(doc, "Normal", "Подробное сравнение подходов приведено в подразделе 1.3."),
+        labeled_para(doc, "Normal", "Предлагаемое решение",
+            " ставится между мониторингом и планированием работ. Компонент оценивает риск каждого узла по сроку "
+            "ТО и признакам состояния, объясняет рекомендацию и распределяет работы по окнам с учетом их емкости "
+            "и состава кластеров, а утверждает план человек. Текущее состояние процесса показано диаграммой AS-IS "
+            "в подразделе 2.1, предлагаемое — диаграммой TO-BE в подразделе 4.1."),
+    ])
+    find_para(doc, "Цель практики —")._p.addprevious(new_para(doc, "Normal",
+        "Главный результат работы — пара моделей процесса AS-IS и TO-BE (подразделы 2.1 и 4.1) и программный "
+        "компонент, поддерживающий переход к модели TO-BE."))
+
+    # 8 — разбор диаграмм по дорожкам
+    old = find_para(doc, "В модели два контура.")._p
+    insert_chain(old, [new_para(doc, "Normal", t) for t in (
+        "Модель читается слева направо и содержит два контура. Плановый контур занимает дорожки руководителя и "
+        "инженера. Он начинается таймерным событием «Начало месяца»: руководитель выполняет задачу «Выгрузить "
+        "сроки ТО из реестра (Excel)», затем на дорожке инженера идут задачи «Вручную просмотреть метрики и "
+        "журналы узлов» и «Составить список узлов для ТО по опыту». Список возвращается к руководителю на задачу "
+        "«Утвердить список работ».",
+        "Далее руководитель выполняет задачу «Согласовать окно обслуживания по почте»: запрос окна уходит клиенту "
+        "сообщением, ответ клиента возвращается обратно. Шлюз «Окно согласовано?» по ветви «нет» возвращает "
+        "процесс к согласованию. Это цикл без срока и без учета причин отказа. Ветвь «да» опускается на дорожку "
+        "инженера к задачам «Выполнить ТО в окне обслуживания» и «Вручную отметить выполнение в реестре» и "
+        "завершается событием «ТО выполнено».",
+        "Реактивный контур занимает две нижние дорожки. Условное стартовое событие «Превышен порог метрики» "
+        "запускает задачу системы мониторинга «Сформировать оповещение». Дежурная смена выполняет задачу "
+        "«Разобрать оповещение вручную», и шлюз «Нужен ремонт?» ведет либо к событию «Оповещение закрыто», либо к "
+        "задаче «Устранить отказ (внеплановый простой)» и событию «Сервис восстановлен». Время этой задачи — "
+        "внеплановый простой, который расходует допустимый по договору SLA бюджет простоя. Красным выделены семь "
+        "задач, которые выполняются вручную и без единого критерия: это узкие места процесса.")])
+    old.getparent().remove(old)
+    old = find_para(doc, "Плановый контур запускается еженедельно")._p
+    insert_chain(old, [new_para(doc, "Normal", t) for t in (
+        "Модель TO-BE также читается слева направо. Плановый контур запускается таймерным событием «Начало "
+        "недели» на дорожке системы: задачи «Собрать метрики, инциденты и историю ТО», «Рассчитать риск-балл "
+        "узлов» и «Сформировать проект плана по окнам». Проект поднимается на дорожку инженера к задаче «Проверить "
+        "рекомендации и их причины», затем к руководителю — «Утвердить план ТО». Цикл стал еженедельным, а не "
+        "ежемесячным: подготовка проекта плана больше не требует ручного труда.",
+        "После утверждения система выполняет задачу «Уведомить клиента и запросить подтверждение окна» и "
+        "обменивается с клиентом сообщениями. Шлюз «Клиент согласен?» по ветви «нет» ведет к задаче системы "
+        "«Перенести работу в следующее окно» и снова к уведомлению, по ветви «да» — на дорожку инженера к задачам "
+        "«Выполнить ТО в окне обслуживания» и «Отметить выполнение». Контур завершают задача системы «Обновить "
+        "историю ТО и отчет по SLA» и событие «ТО выполнено».",
+        "Реактивный контур сохранен, но связан с плановым: задача «Записать метрики и сформировать оповещение» "
+        "пишет данные в хранилище «БД метрик и инцидентов (PostgreSQL)», откуда их читает первая задача системы. "
+        "Если дежурная смена выполняет задачу «Восстановить работу узла и зарегистрировать инцидент», "
+        "произошедший отказ повышает риск-балл узла при следующем планировании. Зеленым выделены шесть задач, "
+        "которые берет на себя система.")])
+    old.getparent().remove(old)
+
+    # 9 — подпункты 2.3.1–2.3.3
+    lvl2 = doc.styles["2 ур"].element.find(qn("w:pPr")).find(qn("w:numPr")).find(qn("w:numId")).get(qn("w:val"))
+    h3 = ensure_style(doc, "3 ур", "2 ур",
+                      f'<w:numPr><w:ilvl w:val="2"/><w:numId w:val="{lvl2}"/></w:numPr><w:outlineLvl w:val="9"/>',
+                      '<w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/>')
+    for prefix, title in (
+            ("Управление версиями, конфигурациями, окружениями и данными. ",
+             "Управление версиями, конфигурациями, окружениями и данными"),
+            ("Ценностно-этические, общественные и коммуникативные аспекты. ",
+             "Ценностно-этические, общественные и коммуникативные аспекты"),
+            ("Инженерный расчет: доступность сервиса по простоям. ",
+             "Инженерный расчет доступности сервиса по простоям")):
+        p = find_para(doc, prefix.strip())
+        remove_prefix(p, prefix)
+        head = new_para(doc, "Normal", title)
+        head.find(qn("w:pPr")).find(qn("w:pStyle")).set(qn("w:val"), h3)
+        p._p.addprevious(head)
+
+    # 10 — журнал коммитов в 3.1, сдвиг номеров листингов раздела 3
+    n = renumber_listing_refs(doc, {"3.4": "3.5", "3.3": "3.4", "3.2": "3.3"})
+    print(f"сдвинуто номеров листингов раздела 3: {n}")
+    p = find_para(doc, "журнал коммитов — в Приложении Д.")
+    replace_in(p, "журнал коммитов — в Приложении Д.",
+               "журнал коммитов — в Листинге 3.2 (полностью — в Приложении Д).")
+    insert_chain(p._p, listing_block(doc, "Листинг 3.2 — Журнал коммитов репозитория",
+                                     ["$ git log --oneline --reverse"] + git_log_reverse))
+    cap = find_para(doc, "Листинг Д.1 —")
+    el = cap._p.getnext()
+    code_id = style_id(doc, "Листинг. Код")
+    while el is not None and el.tag == qn("w:p") and \
+            (el.find(qn("w:pPr") + "/" + qn("w:pStyle")) is not None and
+             el.find(qn("w:pPr") + "/" + qn("w:pStyle")).get(qn("w:val")) == code_id):
+        nxt = el.getnext()
+        el.getparent().remove(el)
+        el = nxt
+    insert_chain(cap._p, listing_block(doc, "", ["$ git log --oneline"] + git_log_desc)[1:])
+
+    renumber_sources(doc)
+
+
 def main() -> None:
-    old = docx.Document(sys.argv[1])
     doc = docx.Document(DOC)
-    round_2026_11_29(doc, old)
+    if len(sys.argv) > 1 and sys.argv[1] == "round-1208":
+        log_desc = Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
+        round_2026_12_08(doc, list(reversed(log_desc)), log_desc)
+    else:
+        round_2026_11_29(doc, docx.Document(sys.argv[1]))
     doc.save(DOC)
     print(f"сохранено: {DOC}")
 
